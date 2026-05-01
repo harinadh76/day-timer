@@ -29,21 +29,22 @@ export function DayRing({
   const strokeOffset = useRef(new Animated.Value(0)).current;
   const { width, height } = useWindowDimensions();
   const shortestSide = Math.min(width, height);
-  const ringSize = clamp(width * 0.76, shortestSide * 0.7, shortestSide * 0.82);
-  const svgSize = ringSize;
-  const strokeWidth = clamp(ringSize * 0.12, 18, 42);
+  const ringDiameter = clamp(width * 0.7, shortestSide * 0.64, shortestSide * 0.78);
+  const labelPadding = clamp(ringDiameter * 0.13, 26, 42);
+  const svgSize = ringDiameter + labelPadding * 2;
+  const strokeWidth = clamp(ringDiameter * 0.13, 18, 42);
   const center = svgSize / 2;
-  const radius = (svgSize - strokeWidth) / 2;
+  const radius = (ringDiameter - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
-  const markerRadius = radius + strokeWidth * 0.9;
+  const markerRadius = radius + strokeWidth / 2 + labelPadding * 0.62;
   const hourMarkers = getHourMarkers(center, markerRadius);
-  const clockFontSize = clamp(ringSize * 0.18, 32, 66);
-  const remainingFontSize = clamp(ringSize * 0.076, 16, 28);
-  const percentFontSize = clamp(ringSize * 0.058, 13, 20);
-  const majorMarkerSize = clamp(ringSize * 0.045, 12, 16);
-  const minorMarkerSize = clamp(ringSize * 0.036, 10, 13);
-  const contentWidth = ringSize * 0.78;
-  const centerGap = clamp(ringSize * 0.028, 8, 12);
+  const clockFontSize = clamp(ringDiameter * 0.2, 32, 66);
+  const remainingFontSize = clamp(ringDiameter * 0.082, 16, 28);
+  const percentFontSize = clamp(ringDiameter * 0.06, 13, 20);
+  const majorMarkerSize = clamp(ringDiameter * 0.042, 12, 16);
+  const minorMarkerSize = clamp(ringDiameter * 0.033, 10, 13);
+  const contentWidth = ringDiameter * 0.76;
+  const centerGap = clamp(ringDiameter * 0.03, 8, 12);
 
   useEffect(() => {
     Animated.timing(strokeOffset, {
@@ -89,6 +90,7 @@ export function DayRing({
             fontWeight={marker.hour % 6 === 0 ? '700' : '500'}
             textAnchor="middle"
             alignmentBaseline="middle"
+            opacity={marker.hour % 6 === 0 ? 1 : 0.95}
           >
             {marker.label}
           </SvgText>
