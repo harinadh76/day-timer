@@ -2,7 +2,11 @@ import { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, G, Text as SvgText } from 'react-native-svg';
 
-import { formatClockTime, formatRemainingPhrase, hourMarkers } from '../lib/dayProgress';
+import {
+  formatClockTime,
+  formatRemainingPhrase,
+  getHourMarkers,
+} from '../lib/dayProgress';
 import { colors } from '../theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -13,56 +17,63 @@ type DayRingProps = {
   minutesRemaining: number;
 };
 
-const RING_SIZE = 320;
-const STROKE_WIDTH = 42;
-const CENTER = RING_SIZE / 2;
-const RADIUS = (RING_SIZE - STROKE_WIDTH) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+function clamp(value: number, min: number, max: number) {
+  return Math.min(Math.max(value, min), max);
+}
 
 export function DayRing({
   completedPercent,
   minutesElapsed,
   minutesRemaining,
 }: DayRingProps) {
-  const strokeOffset = useRef(
-    new Animated.Value(CIRCUMFERENCE * (1 - completedPercent / 100))
-  ).current;
-  const { width } = useWindowDimensions();
-  const scale = Math.min(1, width / 390);
+  const strokeOffset = useRef(new Animated.Value(0)).current;
+  const { width, height } = useWindowDimensions();
+  const shortestSide = Math.min(width, height);
+  const ringSize = clamp(width * 0.76, shortestSide * 0.7, shortestSide * 0.82);
+  const svgSize = ringSize;
+  const strokeWidth = clamp(ringSize * 0.12, 18, 42);
+  const center = svgSize / 2;
+  const radius = (svgSize - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const markerRadius = radius + strokeWidth * 0.9;
+  const hourMarkers = getHourMarkers(center, markerRadius);
+  const clockFontSize = clamp(ringSize * 0.18, 32, 66);
+  const remainingFontSize = clamp(ringSize * 0.076, 16, 28);
+  const percentFontSize = clamp(ringSize * 0.058, 13, 20);
+  const majorMarkerSize = clamp(ringSize * 0.045, 12, 16);
+  const minorMarkerSize = clamp(ringSize * 0.036, 10, 13);
+  const contentWidth = ringSize * 0.78;
+  const centerGap = clamp(ringSize * 0.028, 8, 12);
 
   useEffect(() => {
     Animated.timing(strokeOffset, {
-      toValue: CIRCUMFERENCE * (1 - completedPercent / 100),
+      toValue: circumference * (1 - completedPercent / 100),
       duration: 900,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: false,
     }).start();
-  }, [completedPercent, strokeOffset]);
+  }, [circumference, completedPercent, strokeOffset]);
 
   return (
-    <View style={styles.container}>
-      <Svg
-        width={RING_SIZE * scale}
-        height={RING_SIZE * scale}
-        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-      >
-        <G rotation="-90" origin={`${CENTER}, ${CENTER}`}>
+    <View style={[styles.container, { width: svgSize, height: svgSize }]}>
+      <Svg width={svgSize} height={svgSize} viewBox={`0 0 ${svgSize} ${svgSize}`}>
+        <G rotation="-90" origin={`${center}, ${center}`}>
           <Circle
-            cx={CENTER}
-            cy={CENTER}
-            r={RADIUS}
+            cx={center}
+            cy={center}
+            r={radius}
             stroke={colors.ringTrack}
-            strokeWidth={STROKE_WIDTH}
+            strokeWidth={strokeWidth}
             fill="none"
           />
           <AnimatedCircle
-            cx={CENTER}
-            cy={CENTER}
-            r={RADIUS}
+            cx={center}
+            cy={center}
+            r={radius}
             stroke={colors.accent}
-            strokeWidth={STROKE_WIDTH}
+            strokeWidth={strokeWidth}
             strokeLinecap="round"
-            strokeDasharray={`${CIRCUMFERENCE} ${CIRCUMFERENCE}`}
+            strokeDasharray={`${circumference} ${circumference}`}
             strokeDashoffset={strokeOffset}
             fill="none"
           />
@@ -74,7 +85,7 @@ export function DayRing({
             x={marker.x}
             y={marker.y}
             fill={marker.hour % 6 === 0 ? colors.primaryText : colors.mutedText}
-            fontSize={marker.hour % 6 === 0 ? 14 : 12}
+            fontSize={marker.hour % 6 === 0 ? majorMarkerSize : minorMarkerSize}
             fontWeight={marker.hour % 6 === 0 ? '700' : '500'}
             textAnchor="middle"
             alignmentBaseline="middle"
@@ -84,12 +95,34 @@ export function DayRing({
         ))}
       </Svg>
 
-      <View style={styles.centerContent} pointerEvents="none">
-        <Text style={styles.clockText}>{formatClockTime(minutesElapsed)}</Text>
-        <Text style={styles.remainingText}>
+      <View
+        style={[styles.centerContent, { width: contentWidth, rowGap: centerGap }]}
+        pointerEvents="none"
+      >
+        <Text
+          style={[styles.clockText, { fontSize: clockFontSize, lineHeight: clockFontSize * 1.05 }]}
+          adjustsFontSizeToFit
+          numberOfLines={1}
+          minimumFontScale={0.72}
+        >
+          {formatClockTime(minutesElapsed)}
+        </Text>
+        <Text
+          style={[
+            styles.remainingText,
+            { fontSize: remainingFontSize, lineHeight: remainingFontSize * 1.2 },
+          ]}
+        >
           {formatRemainingPhrase(minutesRemaining)}
         </Text>
-        <Text style={styles.percentText}>{completedPercent.toFixed(1)}% completed</Text>
+        <Text
+          style={[
+            styles.percentText,
+            { fontSize: percentFontSize, lineHeight: percentFontSize * 1.2 },
+          ]}
+        >
+          {completedPercent.toFixed(1)}% completed
+        </Text>
       </View>
     </View>
   );
@@ -103,24 +136,19 @@ const styles = StyleSheet.create({
   centerContent: {
     position: 'absolute',
     alignItems: 'center',
-    gap: 10,
   },
   clockText: {
     color: colors.primaryText,
-    fontSize: 54,
-    lineHeight: 58,
     fontWeight: '700',
+    textAlign: 'center',
   },
   remainingText: {
     color: colors.primaryText,
-    fontSize: 24,
-    lineHeight: 28,
     fontWeight: '600',
     textAlign: 'center',
   },
   percentText: {
     color: colors.mutedText,
-    fontSize: 18,
-    lineHeight: 22,
+    textAlign: 'center',
   },
 });

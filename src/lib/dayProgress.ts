@@ -1,6 +1,4 @@
 const TOTAL_MINUTES_IN_DAY = 1440;
-const RING_LABEL_RADIUS = 180;
-const RING_CENTER = 160;
 
 export function getMinutesElapsed(date: Date) {
   return date.getHours() * 60 + date.getMinutes();
@@ -44,15 +42,17 @@ export function formatRemainingPhrase(minutesRemaining: number) {
   return `${hours} hours ${minutes} minutes left`;
 }
 
-export const hourMarkers = Array.from({ length: 24 }, (_, hour) => {
-  const angle = (hour / 24) * 2 * Math.PI - Math.PI / 2;
-  const x = RING_CENTER + Math.cos(angle) * RING_LABEL_RADIUS;
-  const y = RING_CENTER + Math.sin(angle) * RING_LABEL_RADIUS;
+export function getHourMarkers(center: number, radius: number) {
+  return Array.from({ length: 24 }, (_, hour) => {
+    const angle = (hour / 24) * 2 * Math.PI - Math.PI / 2;
+    const x = center + Math.cos(angle) * radius;
+    const y = center + Math.sin(angle) * radius;
 
-  return {
-    hour,
-    label: `${hour}`,
-    x,
-    y,
-  };
-});
+    return {
+      hour,
+      label: `${hour}`,
+      x,
+      y,
+    };
+  });
+}
