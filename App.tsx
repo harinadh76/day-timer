@@ -17,11 +17,6 @@ export default function App() {
   const horizontalPadding = width * 0.06;
   const topPadding = height * 0.028;
   const bottomPadding = height * 0.035;
-  const headerGap = height * 0.008;
-  const eyebrowSize = clamp(width * 0.04, 12, 16);
-  const eyebrowSpacing = clamp(width * 0.006, 1.5, 3);
-  const dateFontSize = clamp(width * 0.105, 30, 52);
-  const dateLineHeight = dateFontSize * 1.08;
   const cardVerticalPadding = height * 0.025;
   const cardHorizontalPadding = width * 0.055;
   const cardRadius = width * 0.07;
@@ -47,20 +42,6 @@ export default function App() {
           },
         ]}
       >
-        <View style={[styles.header, { gap: headerGap, maxWidth: contentMaxWidth }]}>
-          <Text
-            style={[
-              styles.eyebrow,
-              { fontSize: eyebrowSize, letterSpacing: eyebrowSpacing },
-            ]}
-          >
-            TODAY
-          </Text>
-          <Text style={[styles.dateText, { fontSize: dateFontSize, lineHeight: dateLineHeight }]}>
-            {progress.dayLabel}
-          </Text>
-        </View>
-
         <View style={styles.ringWrapper}>
           <DayRing
             completedPercent={progress.completedPercent}
@@ -141,17 +122,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  header: {
-    alignSelf: 'stretch',
-  },
-  eyebrow: {
-    color: colors.mutedText,
-    fontWeight: '500',
-  },
-  dateText: {
-    color: colors.primaryText,
-    fontWeight: '700',
   },
   ringWrapper: {
     alignItems: 'center',

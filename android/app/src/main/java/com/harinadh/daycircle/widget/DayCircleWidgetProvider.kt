@@ -58,7 +58,7 @@ class DayCircleWidgetProvider : AppWidgetProvider() {
 
       alarmManager.cancel(pendingIntent)
       alarmManager.setInexactRepeating(
-        AlarmManager.RTC,
+        AlarmManager.RTC_WAKEUP,
         nextQuarterHour(System.currentTimeMillis()),
         AlarmManager.INTERVAL_FIFTEEN_MINUTES,
         pendingIntent

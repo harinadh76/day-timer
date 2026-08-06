@@ -5,6 +5,7 @@
   android:minWidth="180dp"
   android:minHeight="220dp"
   android:previewLayout="@layout/day_circle_widget"
+  android:previewImage="@mipmap/ic_launcher"
   android:resizeMode="horizontal|vertical"
   android:targetCellWidth="3"
   android:targetCellHeight="3"

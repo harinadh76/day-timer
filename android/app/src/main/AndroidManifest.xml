@@ -5,6 +5,9 @@
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+  <!-- USE_EXACT_ALARM is granted automatically on Android 13+ for widget providers;
+       included here to satisfy lint and future targetSdk bumps -->
+  <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
   <queries>
     <intent>
       <action android:name="android.intent.action.VIEW"/>
@@ -29,9 +32,10 @@
       </intent-filter>
       <meta-data android:name="android.appwidget.provider" android:resource="@xml/day_circle_widget_info"/>
     </receiver>
-    <receiver android:name=".widget.DayCircleWidgetBootReceiver" android:enabled="true" android:exported="true">
+    <receiver android:name=".widget.DayCircleWidgetBootReceiver" android:enabled="true" android:exported="false" android:directBootAware="true">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
       </intent-filter>
     </receiver>
